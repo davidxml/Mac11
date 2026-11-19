@@ -1,52 +1,86 @@
 package config
 
 import (
-	"log"
+	"errors"
+	"fmt"
 	"os"
+	"strconv"
+	"strings"
+	"time"
 
-	"://github.com"
+	"github.com/joho/godotenv"
 )
 
-// Config holds all application settings loaded from environment variables
 type Config struct {
-	Port          string
-	MongoURI      string
-	DBName        string
-	JWTSecret     string
-	JWTExpiresIn  string
-	KafkaBrokers  string
-	KafkaTopic    string
-	RedisAddr     string
-	EmailFrom     string
-	EmailPassword string
-	SMTPHost      string
-	SMTPPort      string
+	Port			string
+	MongoURI		string
+	DBName			string
+	JWTSecret		string
+	JWTExpiresIn	time.Duration
+	KafkaBrokers	[]string
+	KafkaTopic		string
+	RedisAddr		string
+	EmailFrom		string
+	EmailPassword 	string
+	SMTPHost		string
+	SMTPPort		int
 }
 
-// LoadConfig reads the .env file (if present) and returns a populated Config struct
-func LoadConfig() *Config {
-	// Load .env file if it exists; ignore error in production where host injects env vars
-	if err := godotenv.Load(); err != nil {
-		log.Println("No .env file found, reading environment variables directly from system")
+func Load() (*Config, error) {
+	// ignore error if .env does not exist
+	_= godotenv.Load()
+	jwtTTL, err := time.ParseDuration(getEnv("JWT_EXPIRES_IN", "24h"))
+	if err != nil {
+		return nil, fmt.Errorf("invalid JWT_EXPIRES_IN: %w", err)
 	}
 
-	return &Config{
-		Port:          getEnv("PORT", "8080"),
-		MongoURI:      getEnv("DB_URI", ""),
-		DBName:        getEnv("DB_NAME", "mac11_db"),
-		JWTSecret:     getEnv("JWT_SECRET", "super-secret-change-me"),
-		JWTExpiresIn:  getEnv("JWT_EXPIRES_IN", "24h"),
-		KafkaBrokers:  getEnv("KAFKA_BROKERS", "localhost:9092"),
-		KafkaTopic:    getEnv("KAFKA_TOPIC", "subscription-events"),
-		RedisAddr:     getEnv("REDIS_ADDR", "localhost:6379"),
-		EmailFrom:     getEnv("EMAIL_FROM", ""),
-		EmailPassword: getEnv("EMAIL_PASSWORD", ""),
-		SMTPHost:      getEnv("SMTP_HOST", "://gmail.com"),
-		SMTPPort:      getEnv("SMTP_PORT", "587"),
+	smtpPort, err := strconv.Atoi(getEnv("SMTP_PORT", "587"))
+	if err != nil {
+		return nil, fmt.Errorf("invalid SMTP_PORT: %w", err)
 	}
+
+	cfg := &Config{
+		Port:			getEnv("Port", "8080"),
+		MongoURI:		os.Getenv("DB_URI"),
+		DBName: 		getEnv("DB_Name", "mac11_db"),
+		JWTSecret: 		os.Getenv("JWT_SECRET"),
+		JWTExpiresIn: 	jwtTTL,
+		KafkaBrokers: 	strings.Split(getEnv("KAFKA_BRKERS", "localhost:9092"), ","),
+		KafkaTopic:   	getEnv("KAFKA_TOPIC", "subscription-events"),
+		RedisAddr:     	getEnv("REDIS_ADDR", "localhost:6379"),
+		EmailFrom:     	os.Getenv("EMAIL_FROM"),
+		EmailPassword: 	os.Getenv("EMAIL_PASSWORD"),
+		SMTPHost:      	getEnv("SMTP_HOST", "smtp.gmail.com"),
+		SMTPPort:      	smtpPort,
+	}
+
+	if err := cfg.validate(); err != nil {
+		return nil, err
+	}
+
+	return cfg, nil
 }
 
-// getEnv fetches an environment variable or returns a safe fallback default
+func (c *Config) validate() error {
+	var missing []string
+	if c.MongoURI == "" {
+		missing = append(missing, "DB_URI")
+	}
+
+	if c.JWTSecret == "" {
+		missing = append(missing, "JWT_SECRET")
+	}
+
+	if len(missing) > 0 {
+		return fmt.Errorf("missing required environment variables: %s", strings.Join(missing, ", "))
+	}
+
+	if len(c.JWTSecret) < 32 {
+		return errors.New("JWT_SECRET must be at least 32 characters")
+	}
+	return nil
+}
+
 func getEnv(key, fallback string) string {
 	if value, exists := os.LookupEnv(key); exists && value != "" {
 		return value
