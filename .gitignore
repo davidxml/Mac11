@@ -1,0 +1,39 @@
+# Compiled Go binaries & build artifacts
+/bin/
+/dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+core-service
+notification-service
+Mac11
+
+# Test & coverage output
+*.test
+*.out
+coverage.txt
+coverage.html
+
+# Go workspace file (keep go.mod and go.sum tracked!)
+go.work
+go.work.sum
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Temporary & debug dumps
+mac11_context.txt
+*.log
+tmp/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
