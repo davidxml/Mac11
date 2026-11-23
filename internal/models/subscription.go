@@ -1,8 +1,9 @@
 package models
 
 import (
-	"go.mongodb.org/mongo-driver/bson/primitive"
+	"errors"
 	"time"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 type Currency 			string
@@ -21,7 +22,7 @@ const (
 	CurrencyNGN			Currency = "NGN"
 	CurrencyUSD			Currency = "USD"
 	CurrencyEUR			Currency = "EUR"
-	CurrrencyOther		Currency = "OTHER"
+	CurrrencyOther		Currency = "other"
 )
 
 const (
@@ -39,7 +40,7 @@ const (
 	StatusExpired		SubStatus = "expired"	
 )
 
-type SubscriptionSchema struct {
+type Subscription struct {
 	ID					primitive.ObjectID `bson:"_id,omitempty" json:"id"`
 	UserID				primitive.ObjectID `bson:"user" json:"user"`
 	Name				string `bson:"name" json:"name"`
@@ -53,4 +54,32 @@ type SubscriptionSchema struct {
 	RenewalDate			time.Time `bson:"renewalDate" json:"renewalDate"`
 	CreatedAt			time.Time `bson:"createdAt" json:"createdAt"`
 	UpdatedAt			time.Time `bson:"updatedAt" json:"updatedAt"`
+}
+
+
+func (s *Subscription) Validate() error {
+	switch s.Currency {
+	case CurrencyEUR, CurrencyNGN, CurrencyUSD, CurrrencyOther:
+	
+	default:
+		return errors.New("Invalid Currency. Must be NGN, USD, EUR or other")
+	}
+
+	switch s.Frequency {
+	case  FrequencyDaily, FrequeencyWeekly, FrequencyMonthly, FrequencyYearly:
+	
+	default:
+		return errors.New("Invalid Frequency. Must be daily, weekly, monthly or yearly")
+
+	}
+
+	switch s.Category {
+	case CategoryAirtime, CategoryNews, CategorySport, CategoryTech, CategoryElect, CategoryOther:
+	
+	default:
+		return errors.New("Invalid Category")
+
+	}
+	
+	return nil
 }
