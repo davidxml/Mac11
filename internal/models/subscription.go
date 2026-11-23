@@ -13,7 +13,7 @@ type SubStatus 			string
 
 const (
 	FrequencyDaily		Frequency = "daily"
-	FrequeencyWeekly	Frequency = "weekly"
+	FrequencyWeekly		Frequency = "weekly"
 	FrequencyMonthly	Frequency = "monthly"
 	FrequencyYearly		Frequency = "yearly"
 )
@@ -22,7 +22,7 @@ const (
 	CurrencyNGN			Currency = "NGN"
 	CurrencyUSD			Currency = "USD"
 	CurrencyEUR			Currency = "EUR"
-	CurrrencyOther		Currency = "other"
+	CurrencyOther		Currency = "other"
 )
 
 const (
@@ -45,7 +45,7 @@ type Subscription struct {
 	UserID				primitive.ObjectID `bson:"user" json:"user"`
 	Name				string `bson:"name" json:"name"`
 	Currency			Currency `bson:"currency" json:"currency"`
-	Price				float64 `bson:"price" json:"price"`
+	Price				int64 `bson:"price" json:"price"`
 	Frequency			Frequency `bson:"frequency" json:"frequency"`
 	Category			Category `bson:"category" json:"category"`
 	PaymentMethod		string `bson:"paymentMethod" json:"paymentMethod"`
@@ -59,17 +59,17 @@ type Subscription struct {
 
 func (s *Subscription) Validate() error {
 	switch s.Currency {
-	case CurrencyEUR, CurrencyNGN, CurrencyUSD, CurrrencyOther:
+	case CurrencyEUR, CurrencyNGN, CurrencyUSD, CurrencyOther:
 	
 	default:
-		return errors.New("Invalid Currency. Must be NGN, USD, EUR or other")
+		return errors.New("invalid currency: must be NGN, USD, EUR or other")
 	}
 
 	switch s.Frequency {
-	case  FrequencyDaily, FrequeencyWeekly, FrequencyMonthly, FrequencyYearly:
+	case  FrequencyDaily, FrequencyWeekly, FrequencyMonthly, FrequencyYearly:
 	
 	default:
-		return errors.New("Invalid Frequency. Must be daily, weekly, monthly or yearly")
+		return errors.New("invalid frequency: must be daily, weekly, monthly or yearly")
 
 	}
 
@@ -77,7 +77,7 @@ func (s *Subscription) Validate() error {
 	case CategoryAirtime, CategoryNews, CategorySport, CategoryTech, CategoryElect, CategoryOther:
 	
 	default:
-		return errors.New("Invalid Category")
+		return errors.New("invalid category")
 
 	}
 	
