@@ -17,34 +17,34 @@ Mac11 separates subscription management from notification processing. Instead of
                             │ HTTP
                             ▼
                  ┌──────────────────────┐
-                 │     Core Service    │
-                 │       Go / Gin      │
+                 │     Core Service     │
+                 │       Go / Gin       │
                  │                      │
-                 │  Subscription API   │
-                 │  Subscription Logic │
+                 │  Subscription API    │
+                 │  Subscription Logic  │
                  └──────────┬───────────┘
                             │
                             ▼
                  ┌──────────────────────┐
-                 │    Apache Kafka     │
+                 │    Apache Kafka      │
                  │                      │
                  │ subscription-lifecycle
                  └──────────┬───────────┘
                             │
                             ▼
                  ┌──────────────────────┐
-                 │ Notification Service│
+                 │ Notification Service │
                  │         Go           │
                  │                      │
-                 │   Kafka Consumer    │
-                 │   Email Processing  │
+                 │   Kafka Consumer     │
+                 │   Email Processing   │
                  └──────────┬───────────┘
                             │
                             ▼
                  ┌──────────────────────┐
                  │        Redis         │
                  │                      │
-                 │ Event Deduplication │
+                 │ Event Deduplication  │
                  └──────────────────────┘
 ```
 
