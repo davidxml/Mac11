@@ -2,10 +2,11 @@ package models
 
 import (
 	"time"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-type UserSchema struct {
-	ID       	string `bson:"_id,omitempty" json:"id"`
+type User struct {
+	ID       	primitive.ObjectID `bson:"_id,omitempty" json:"id"`
 	Name	 	string `bson:"name" json:"name"`
 	Email    	string `bson:"email" json:"email"`
 	Password 	string `bson:"password" json:"-"`
@@ -21,6 +22,6 @@ type SignUpRequest struct {
 }
 
 type SignInRequest struct {
-	Email		string `json:"name" validate:"required"`
-	Password	string `json:"passsword" validate:"required"`
+	Email		string `json:"email" validate:"required"`
+	Password	string `json:"password" validate:"required"`
 }
