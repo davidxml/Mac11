@@ -3,9 +3,12 @@ package repository
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strings"
 	"time"
 
 	"github.com/davidxml/Mac11/internal/models"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -21,39 +24,73 @@ type UserRepository struct {
 	collection *mongo.Collection
 }
 
-// NewUserRepository binds the repository to the "users" MongoDB collection.
 func NewUserRepository(db *mongo.Database) *UserRepository {
 	return &UserRepository{
 		collection: db.Collection("users"),
 	}
 }
 
-// Create normalizes user fields, assigns timestamps/ObjectID if missing, and inserts the document.
 func (r *UserRepository) Create(ctx context.Context, user *models.User) error {
+	if user == nil {
+		return errors.New("User cannot be nil")
+	}
+
 	queryCtx, cancel := context.WithTimeout(ctx, userQueryTimeout)
 	defer cancel()
-	// 2. Normalize user.Email (strings.ToLower + strings.TrimSpace)
-	// 3. Populate user.ID (if user.ID.IsZero()), user.CreatedAt, and user.UpdatedAt
-	// 4. Call r.collection.InsertOne(queryCtx, user)
-	// 5. If mongo.IsDuplicateKeyError(err), return ErrDuplicateEmail; otherwise wrap with fmt.Errorf
+
+	user.Email = normalizeEmail(user.Email)
+	if user.ID.IsZero() {
+		user.ID = primitive.NewObjectID()
+	}
+
+	now := time.Now().UTC()
+	user.CreatedAt = now
+	user.UpdatedAt = now
+
+	if _, err := r.collection.InsertOne(queryCtx, user); err != nil {
+		if mongo.IsDuplicateKeyError(err) {
+			return ErrDuplicateEmail
+		}
+		return fmt.Errorf("insert user: %w", err)
+	}
 	return nil
 }
 
-// FindByEmail retrieves a single user by normalized email address.
 func (r *UserRepository) FindByEmail(ctx context.Context, email string) (*models.User, error) {
 	queryCtx, cancel := context.WithTimeout(ctx, userQueryTimeout)
 	defer cancel()
-	// 2. Normalize email and build filter: bson.M{"email": normalizedEmail}
-	// 3. Decode into var user models.User via r.collection.FindOne(...).Decode(&user)
-	// 4. If errors.Is(err, mongo.ErrNoDocuments), return nil, ErrUserNotFound
-	return nil, nil
+
+	var user models.User
+	err := r.collection.FindOne(queryCtx, bson.M{"email": normalizeEmail(email)}).Decode(&user)
+	if err != nil {
+		if errors.Is(err, mongo.ErrNoDocuments) {
+			return nil, ErrUserNotFound
+		}
+		return nil, fmt.Errorf("find user by email: %w", err)
+	}
+
+	return &user, nil
 }
 
-// FindByID retrieves a single user by their MongoDB ObjectID.
 func (r *UserRepository) FindByID(ctx context.Context, id primitive.ObjectID) (*models.User, error) {
-	// 1. Guard against id.IsZero() -> return nil, ErrUserNotFound
-	// 2. Derive a bounded context with userQueryTimeout (defer cancel())
-	// 3. Query with bson.M{"_id": id} and decode into var user models.User
-	// 4. If errors.Is(err, mongo.ErrNoDocuments), return nil, ErrUserNotFound
-	return nil, nil
+	if id.IsZero() {
+		return nil, ErrUserNotFound
+	}
+
+	queryCtx, cancel := context.WithTimeout(ctx, userQueryTimeout)
+	defer cancel()
+
+	var user models.User
+	err := r.collection.FindOne(queryCtx, bson.M{"_id": id}).Decode(&user)
+	if err != nil {
+		if errors.Is(err, mongo.ErrNoDocuments) {
+			return nil, ErrUserNotFound
+		}
+		return nil, fmt.Errorf("find user by id: %w", err)
+	}
+	return &user, nil
+}
+
+func normalizeEmail(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
 }
