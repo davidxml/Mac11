@@ -57,6 +57,30 @@ type Subscription struct {
 	UpdatedAt     time.Time          `bson:"updatedAt" json:"updatedAt"`
 }
 
+type CreateSubscriptionRequest struct {
+	Name          string           `json:"name" binding:"required,min=1,max=100"`
+	Currency      Currency  `json:"currency" binding:"required"`
+	Price         int64            `json:"price" binding:"required,gt=0"`
+	Frequency     Frequency `json:"frequency" binding:"required"`
+	Category      Category  `json:"category" binding:"required"`
+	PaymentMethod string           `json:"paymentMethod" binding:"required"`
+	StartDate     time.Time        `json:"startTime"`
+	RenewalDate   time.Time        `json:"renewalDate"`
+}
+
+type UpdateSubscriptionRequest struct {
+	Name          *string           `json:"name"`
+	Currency      *Currency  `json:"currency"`
+	Price         *int64            `json:"price"`
+	Frequency     *Frequency `json:"frequency"`
+	Category      *Category  `json:"category"`
+	PaymentMethod *string           `json:"paymentMethod"`
+	Status        *SubStatus `json:"subStatus"`
+	RenewalDate   *time.Time        `json:"renewalDate"`
+}
+
+
+
 func (s *Subscription) Validate() error {
 	switch s.Currency {
 	case CurrencyEUR, CurrencyNGN, CurrencyUSD, CurrencyOther:

@@ -55,7 +55,7 @@ func NewEvent(eventType EventType, payload any) (Event, error) {
 		Type:       eventType,
 		Version:    1,
 		OccurredAt: time.Now().UTC(),
-		Data:       raw,
+		Data:       raw,           
 	}, nil
 }
 
