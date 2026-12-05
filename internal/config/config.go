@@ -28,8 +28,18 @@ type Config struct {
 }
 
 func Load() (*Config, error) {
-	// ignore error if .env does not exist
-	_ = godotenv.Load()
+	env := os.Getenv("APP_ENV")
+	if env == "" {
+		env = "development"
+	}
+
+	_ = godotenv.Load(
+		".env."+env+".local",
+		".env.local",
+		".env."+env,
+		".env",
+	)
+
 	jwtTTL, err := time.ParseDuration(getEnv("JWT_EXPIRES_IN", "24h"))
 	if err != nil {
 		return nil, fmt.Errorf("invalid JWT_EXPIRES_IN: %w", err)
