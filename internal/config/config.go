@@ -35,7 +35,7 @@ func Load() (*Config, error) {
 
 	_ = godotenv.Load(
 		".env."+env+".local",
-		".env.local",
+		".env.development.local",
 		".env."+env,
 		".env",
 	)
