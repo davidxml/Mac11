@@ -19,6 +19,7 @@ type Config struct {
 	JWTExpiresIn  time.Duration
 	KafkaBrokers  []string
 	KafkaTopic    string
+	KafkaGroupID  string
 	RedisAddr     string
 	EmailFrom     string
 	EmailPassword string
@@ -27,8 +28,18 @@ type Config struct {
 }
 
 func Load() (*Config, error) {
-	// ignore error if .env does not exist
-	_ = godotenv.Load()
+	env := os.Getenv("APP_ENV")
+	if env == "" {
+		env = "development"
+	}
+
+	_ = godotenv.Load(
+		".env."+env+".local",
+		".env.development.local",
+		".env."+env,
+		".env",
+	)
+
 	jwtTTL, err := time.ParseDuration(getEnv("JWT_EXPIRES_IN", "24h"))
 	if err != nil {
 		return nil, fmt.Errorf("invalid JWT_EXPIRES_IN: %w", err)
@@ -45,8 +56,9 @@ func Load() (*Config, error) {
 		DBName:        getEnv("DB_Name", "mac11_db"),
 		JWTSecret:     os.Getenv("JWT_SECRET"),
 		JWTExpiresIn:  jwtTTL,
-		KafkaBrokers:  strings.Split(getEnv("KAFKA_BRKERS", "localhost:9092"), ","),
+		KafkaBrokers:  strings.Split(getEnv("KAFKA_BROKERS", "localhost:9092"), ","),
 		KafkaTopic:    getEnv("KAFKA_TOPIC", "subscription-events"),
+		KafkaGroupID:  getEnv("KAFKA_GROUP_ID", "notification-service-group"),
 		RedisAddr:     getEnv("REDIS_ADDR", "localhost:6379"),
 		EmailFrom:     os.Getenv("EMAIL_FROM"),
 		EmailPassword: os.Getenv("EMAIL_PASSWORD"),

@@ -69,19 +69,43 @@ This allows notification processing to happen independently of subscription mana
 ## Project Structure
 
 ```text
-Mac11/
+├── cmd
+│   ├── core-service
+│   │   └── main.go
+│   └── notification-service
+│       └── main.go
 ├── docker-compose.yml
-├── go.work
-│
-├── core-service/
-│   ├── go.mod
-│   ├── main.go
-│   ├── controllers/
-│   └── kafka/
-│
-└── notification-service/
-    ├── go.mod
-    └── main.go
+├── Dockerfile
+├── go.mod
+├── go.sum
+├── internal
+│   ├── config
+│   │   └── config.go
+│   ├── database
+│   │   ├── mongo.go
+│   │   └── redis.go
+│   ├── handlers
+│   │   ├── auth_handler.go
+│   │   └── subscription_handler.go
+│   ├── kafka
+│   │   ├── consumer.go
+│   │   └── producer.go
+│   ├── middleware
+│   │   └── auth_middleware.go
+│   ├── models
+│   │   ├── event.go
+│   │   ├── subscription.go
+│   │   └── user.go
+│   ├── repository
+│   │   ├── subscription_repo.go
+│   │   └── user_repo.go
+│   └── services
+│       ├── auth_service.go
+│       ├── email_service.go
+│       └── subscription_service.go
+├── LICENSE
+├── mac11_context.txt
+└── README.md
 ```
 
 ## Getting Started

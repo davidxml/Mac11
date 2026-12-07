@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/redis/go-redis/v9"
@@ -20,6 +21,10 @@ type RedisClient struct {
 func ConnectRedis(ctx context.Context, redisURL string) (*RedisClient, error) {
 	if redisURL == "" {
 		return nil, errors.New("redis URL is required")
+	}
+
+	if !strings.Contains(redisURL, "://") {
+		redisURL = "redis://" + redisURL
 	}
 
 	opts, err := redis.ParseURL(redisURL)
